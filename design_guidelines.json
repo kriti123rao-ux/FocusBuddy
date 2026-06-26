@@ -1,0 +1,190 @@
+{
+  "app_name": "ZenFocus",
+  "personality": "8 Hand-Drawn / Journal structure with 4 Tactile / Playful rounded components",
+  "personality_one_liner": "A calm, airy digital sanctuary that uses soft pastels, rounded tactile shapes, and generous whitespace to turn studying into a peaceful ritual rather than a stressful chore.",
+  "color": {
+    "surface": "#FDFBF7",
+    "onSurface": "#2D2A26",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#2D2A26",
+    "surfaceTertiary": "#F4EFE6",
+    "onSurfaceTertiary": "#5C564D",
+    "surfaceInverse": "#2D2A26",
+    "onSurfaceInverse": "#FDFBF7",
+    "brand": "#D1C4E9",
+    "brandPrimary": "#D1C4E9",
+    "onBrandPrimary": "#2D2A26",
+    "brandSecondary": "#B2DFDB",
+    "onBrandSecondary": "#2D2A26",
+    "brandTertiary": "#FFCCBC",
+    "onBrandTertiary": "#2D2A26",
+    "success": "#A5D6A7",
+    "onSuccess": "#1B5E20",
+    "warning": "#FFE082",
+    "onWarning": "#FF6F00",
+    "error": "#EF9A9A",
+    "onError": "#B71C1C",
+    "info": "#D7CCC8",
+    "onInfo": "#3E2723",
+    "border": "#EBE5D9",
+    "borderStrong": "#D6CEC3",
+    "divider": "#F0EBE1"
+  },
+  "typography": {
+    "displayFontFamily": "Nunito",
+    "textFontFamily": "Nunito",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use generous vertical breathing room. Elements should never feel cramped. Soft, airy margins between sections.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 12,
+    "md": 16,
+    "lg": 24,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "bottom_tabs",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use subtle glass over bottom tab bar so the study timer/content can softly scroll behind it.",
+      "Use glass headers for the Tasks and Stats screens."
+    ],
+    "dont's": [
+      "Avoid heavy blurs that muddy the pastel palette.",
+      "Do not blur individual task cards or simple list rows."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Auth",
+      "purpose": "A calming entry point using email/password login and signup.",
+      "states": {
+        "loading": "Soft fading brandPrimary spinner.",
+        "empty": "N/A",
+        "error": "Readable inline error message with a retry/dismiss button."
+      },
+      "layout": "Minimalist layout. A large branded illustration or soft pastel shape at the top. Large, pill-shaped input fields with floating labels or clear placeholders above them. A sticky primary CTA at the bottom."
+    },
+    {
+      "name": "Home (Timer)",
+      "purpose": "The core Pomodoro session screen featuring a large, serene timer and a motivation quote.",
+      "states": {
+        "loading": "N/A",
+        "empty": "Default timer state waiting to be started.",
+        "error": "Failed to sync session data."
+      },
+      "layout": "Vast empty space with a single, large, rhythmic circular timer in the center. The background should be clean (surface) with perhaps a subtle brandSecondary (mint) or brand (lavender) tint when active. The motivational quote sits elegantly below the timer in the 'base' or 'lg' text scale. Session controls (Play/Pause) are pill-shaped buttons placed comfortably in the lower thumb zone."
+    },
+    {
+      "name": "Tasks",
+      "purpose": "To-do list for managing study goals, allowing users to link a task to a focus session.",
+      "states": {
+        "loading": "Skeleton list items.",
+        "empty": "A minimalist study desk illustration with 'No tasks pending. Time to relax or plan ahead.'",
+        "error": "Unable to load tasks, tap to retry."
+      },
+      "layout": "Single-column list of cards (surfaceSecondary) with lg radius and generous padding. Each row has a circular checkbox. The 'Add Task' is a floating action button (FAB) or a sticky pill button over a glass bottom bar."
+    },
+    {
+      "name": "Focus (Blocker)",
+      "purpose": "Manages the distraction blocker 'Allow/Block' list for apps like Instagram, YouTube, etc.",
+      "states": {
+        "loading": "Skeleton list of apps.",
+        "empty": "No apps blocked. Illustration of a focused mind.",
+        "error": "Failed to update blocker settings."
+      },
+      "layout": "A toggle-based list. Each row contains the app's real logo (or initials in a brandTertiary circle if logo fails), the app name, and a smooth animated switch. A prominent 'Deep Focus Mode' toggle at the top in a distinct brandTertiary tinted card."
+    },
+    {
+      "name": "Stats",
+      "purpose": "Visualizes focus history, streaks, and total study minutes.",
+      "states": {
+        "loading": "Skeleton chart and metric cards.",
+        "empty": "Empty graph grid with 'Your focus journey begins here.'",
+        "error": "Could not fetch study history."
+      },
+      "layout": "Dashboard feel but kept airy. Top section: two large horizontal cards showing 'Total Focus Time' and 'Current Streak'. Below: a simple bar chart or grid (inspired by Forest's chronological grid) showing minutes per day. Avoid dense data grids; use visual growth metaphors if possible."
+    },
+    {
+      "name": "Profile / Settings",
+      "purpose": "User configurations, timer duration settings, and logout.",
+      "states": {
+        "loading": "Spinner.",
+        "empty": "N/A",
+        "error": "Failed to save settings."
+      },
+      "layout": "Clean grouped list. Tappable rows for Focus Duration, Short Break, Long Break (opening simple bottom sheets to adjust numbers). A prominent but soft logout button at the bottom."
+    }
+  ],
+  "images": {
+    "timer_background": {
+      "url": "https://images.pexels.com/photos/7134982/pexels-photo-7134982.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Smooth blend of pastel colors in a vertical gradient pattern"
+    },
+    "empty_tasks": {
+      "url": "https://images.unsplash.com/photo-1601642964568-1917224f4e4d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwxfHxjYWxtJTIwc3R1ZHklMjBkZXNrJTIwbWluaW1hbGlzdCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3ODI0NTA4ODF8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Minimalist study desk"
+    },
+    "instagram_logo": {
+      "url": "https://images.unsplash.com/photo-1611262588024-d12430b98920?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwxfHxpbnN0YWdyYW0lMjBsb2dvJTIwdHJhbnNwYXJlbnR8ZW58MHx8fHwxNzgyNDUwODgxfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Instagram logo"
+    },
+    "youtube_logo": {
+      "url": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHx5b3V0dWJlJTIwbG9nbyUyMHRyYW5zcGFyZW50fGVufDB8fHx8MTc4MjQyOTY1OHww&ixlib=rb-4.1.0&q=85",
+      "alt": "YouTube logo"
+    },
+    "tiktok_logo": {
+      "url": "https://images.unsplash.com/photo-1678329887268-586b9464e207?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwxfHx0aWt0b2slMjBsb2dvJTIwdHJhbnNwYXJlbnR8ZW58MHx8fHwxNzgyNDUwODgxfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "TikTok logo"
+    }
+  },
+  "haptics": {
+    "events": {
+      "timer_start": "impactMedium",
+      "timer_pause": "impactLight",
+      "timer_complete": "notificationSuccess",
+      "task_complete": "notificationSuccess",
+      "tab_press": "selection",
+      "toggle_switch": "selection",
+      "button_press": "impactLight"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Use a 'Hand-Drawn / Journal' mixed with 'Tactile / Playful' vibe. Stick strictly to the soft pastel color palette provided. NEVER use blue, indigo, or purple defaults outside of the specified 'brand' lavender (#D1C4E9) and 'brandSecondary' mint.",
+    "Typography MUST be 'Nunito' (a highly readable, rounded, airy font) clamped to weight 400 or 500 max everywhere. Do not use bold/heavy cuts.",
+    "The Home screen Timer is the hero element. It should sit in vast, generous whitespace. Do not clutter this screen. The motivation quote should sit elegantly below the timer.",
+    "For the Focus (Blocker) screen, use the provided social media image URLs for the app list. If the URLs provided by the image selector are not clean enough, fallback to 'Tier 3' initials enclosed in a brandTertiary tinted circle.",
+    "Ensure all primary CTAs (like Add Task, Save Settings) are sticky at the bottom over scrolling content, utilizing a glass/blur background (expo-glass-effect or expo-blur) so content smoothly scrolls behind it.",
+    "Do not use generic emoji in the UI. Rely on the Feather icon set and the selected images.",
+    "Use the specified haptic feedback events to give the app a tactile, satisfying feel, especially when checking off a task or starting the focus timer."
+  ]
+}
