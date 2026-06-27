@@ -457,6 +457,10 @@ async def delete_blocked_app(app_id: str, current_user: dict = Depends(get_curre
 async def _ensure_pet(user_id: str) -> dict:
     existing = await db.pets.find_one({"user_id": user_id}, {"_id": 0})
     if existing:
+        # Migrate legacy "mint" coat to "pink"
+        if existing.get("color") == "mint":
+            await db.pets.update_one({"user_id": user_id}, {"$set": {"color": "pink"}})
+            existing["color"] = "pink"
         return existing
     doc = {
         "user_id": user_id,
@@ -464,7 +468,7 @@ async def _ensure_pet(user_id: str) -> dict:
         "xp": 0,
         "tokens": 0,
         "accessory": "headphones",
-        "color": "mint",
+        "color": "pink",
         "last_fed_at": None,
         "last_focus_at": None,
         "created_at": now_iso(),
@@ -504,7 +508,7 @@ async def update_pet(payload: PetUpdate, current_user: dict = Depends(get_curren
     update = {k: v for k, v in payload.dict().items() if v is not None}
     if "name" in update:
         update["name"] = (update["name"] or "").strip()[:24] or "Buddy"
-    if "color" in update and update["color"] not in {"mint", "lavender", "peach"}:
+    if "color" in update and update["color"] not in {"pink", "lavender", "peach"}:
         raise HTTPException(status_code=400, detail="Invalid color")
     if "accessory" in update and update["accessory"] not in {"headphones", "glasses", "crown", "none"}:
         raise HTTPException(status_code=400, detail="Invalid accessory")

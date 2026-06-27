@@ -38,7 +38,7 @@ const stageFor = (lvl: number) => {
 };
 
 const COLOR_TINTS: Record<string, string> = {
-  mint: colors.brandSecondary,
+  pink: '#F8C8D8',
   lavender: colors.brandPrimary,
   peach: colors.brandTertiary,
 };
@@ -153,7 +153,7 @@ export default function PetScreen() {
   const progress = Math.min(1, xpInLevel / xpNeeded);
   const stage = stageFor(level);
   const mood = moodFor(pet);
-  const tint = COLOR_TINTS[pet.color] || COLOR_TINTS.mint;
+  const tint = COLOR_TINTS[pet.color] || COLOR_TINTS.pink;
 
   const lvlUnlocks = {
     glasses: 3,
@@ -256,8 +256,8 @@ export default function PetScreen() {
 
         <Text style={styles.sectionTitle}>Coat colour</Text>
         <View style={styles.chipsRow}>
-          {(['mint', 'lavender', 'peach'] as const).map((c) => {
-            const lockedAtLvl = c === 'mint' ? 1 : c === 'lavender' ? lvlUnlocks.lavender : lvlUnlocks.peach;
+          {(['pink', 'lavender', 'peach'] as const).map((c) => {
+            const lockedAtLvl = c === 'pink' ? 1 : c === 'lavender' ? lvlUnlocks.lavender : lvlUnlocks.peach;
             const locked = level < lockedAtLvl;
             const active = pet.color === c;
             return (
