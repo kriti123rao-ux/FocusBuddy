@@ -41,7 +41,21 @@ screenshot and share — turns a private routine into gentle social proof withou
 turning the app into a feed.
 
 ## Notes
-- Distraction blocker is in-app (visual lock + reminders). True system-level
-  blocking requires a custom dev build (not Expo Go) and was deferred.
+- **In-app Focus Lock** (`/focus-lock` full-screen modal) handles deep-focus sessions:
+  takes over the entire app, runs its own countdown anchored to a wall-clock
+  timestamp (resilient to backgrounding), shows a calm breathing ring, the
+  current motivation quote, and the list of "Quietly locked" apps. Optional
+  **Strict mode** disables a one-tap exit — user must hold a button for 3 s.
+- **`src/lib/nativeBlocker.ts`** is a graceful bridge to a future Android
+  AccessibilityService. In Expo Go and on iOS it returns `available = false`
+  and silently no-ops; on a custom Android build that registers an
+  `AppBlocker` native module, it forwards `setBlockedPackages` / `startBlocking`
+  / `stopBlocking` calls. `PACKAGE_HINTS` maps default icon_keys → real
+  Android package names.
+- Real system-level blocking still requires a custom Android dev build:
+  needs an `AccessibilityService` (Kotlin) + manifest entry + config plugin,
+  shipped via Emergent Publish. iOS equivalent is Apple's Screen Time
+  entitlement (not realistic for indie apps); fallback is deep-linking to
+  iOS Focus Mode.
 - All MongoDB documents use UUID `id` strings; `_id` is always excluded from
   responses to avoid ObjectId serialization issues.

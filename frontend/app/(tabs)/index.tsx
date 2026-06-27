@@ -23,6 +23,7 @@ type Settings = {
   long_break_minutes: number;
   sessions_before_long_break: number;
   deep_focus_mode: boolean;
+  strict_mode: boolean;
 };
 
 type Mode = 'focus' | 'short_break' | 'long_break';
@@ -132,6 +133,19 @@ export default function TimerScreen() {
 
   const start = () => {
     if (!settings) return;
+    // If user has Deep Focus on and they're starting a focus session,
+    // hand off to the immersive Focus Lock (it owns the countdown).
+    if (mode === 'focus' && settings.deep_focus_mode) {
+      router.push({
+        pathname: '/focus-lock',
+        params: {
+          durationMinutes: String(settings.focus_minutes),
+          strict: settings.strict_mode ? '1' : '0',
+        },
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      return;
+    }
     if (secondsLeft <= 0) setSecondsLeft(durationFor(mode, settings) * 60);
     setRunning(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});

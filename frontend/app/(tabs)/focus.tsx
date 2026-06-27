@@ -5,6 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { api } from '@/src/lib/api';
+import { nativeBlocker } from '@/src/lib/nativeBlocker';
 import { colors, spacing, radius, font } from '@/src/lib/theme';
 
 type BlockedApp = {
@@ -20,6 +21,7 @@ type Settings = {
   long_break_minutes: number;
   sessions_before_long_break: number;
   deep_focus_mode: boolean;
+  strict_mode: boolean;
 };
 
 const ICONS: Record<string, { icon: keyof typeof Feather.glyphMap; tint: string }> = {
@@ -70,6 +72,18 @@ export default function FocusScreen() {
     try { await api('/settings', { method: 'PUT', body: { deep_focus_mode: v } }); } catch { load(); }
   };
 
+  const toggleStrict = async (v: boolean) => {
+    setSettings((prev) => prev ? { ...prev, strict_mode: v } : prev);
+    Haptics.selectionAsync().catch(() => {});
+    try { await api('/settings', { method: 'PUT', body: { strict_mode: v } }); } catch { load(); }
+  };
+
+  const openAccessibility = async () => {
+    if (nativeBlocker.available) {
+      await nativeBlocker.openAccessibilitySettings();
+    }
+  };
+
   const addApp = async () => {
     const n = newName.trim();
     if (!n) return;
@@ -104,20 +118,65 @@ export default function FocusScreen() {
         keyExtractor={(a) => a.id}
         contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: 120 }}
         ListHeaderComponent={
-          <View style={[styles.deepCard, { backgroundColor: colors.brandTertiary }]} testID="deep-focus-card">
-            <View style={{ flex: 1 }}>
-              <Text style={styles.deepTitle}>Deep Focus</Text>
-              <Text style={styles.deepText}>
-                When on, the timer auto-locks these apps from your routine and reminds you to stay present.
-              </Text>
+          <View>
+            <View style={[styles.deepCard, { backgroundColor: colors.brandTertiary }]} testID="deep-focus-card">
+              <View style={{ flex: 1 }}>
+                <Text style={styles.deepTitle}>Deep Focus</Text>
+                <Text style={styles.deepText}>
+                  When on, starting a focus session opens the immersive Focus Lock — your blocked apps fade out and a calm screen takes over.
+                </Text>
+              </View>
+              <Switch
+                testID="deep-focus-switch"
+                value={settings.deep_focus_mode}
+                onValueChange={toggleDeepFocus}
+                trackColor={{ false: colors.surfaceTertiary, true: colors.onSurface }}
+                thumbColor={colors.surfaceSecondary}
+              />
             </View>
-            <Switch
-              testID="deep-focus-switch"
-              value={settings.deep_focus_mode}
-              onValueChange={toggleDeepFocus}
-              trackColor={{ false: colors.surfaceTertiary, true: colors.onSurface }}
-              thumbColor={colors.surfaceSecondary}
-            />
+
+            <View style={styles.strictCard} testID="strict-card">
+              <View style={[styles.strictIcon, { backgroundColor: settings.strict_mode ? colors.error : colors.surfaceTertiary }]}>
+                <Feather name="lock" size={18} color={colors.onSurface} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.strictTitle}>Strict mode</Text>
+                <Text style={styles.strictText}>
+                  No tapping out. End early only by holding for 3 seconds.
+                </Text>
+              </View>
+              <Switch
+                testID="strict-switch"
+                value={settings.strict_mode}
+                onValueChange={toggleStrict}
+                trackColor={{ false: colors.surfaceTertiary, true: colors.onSurface }}
+                thumbColor={colors.surfaceSecondary}
+              />
+            </View>
+
+            <View style={styles.nativeBanner} testID="native-banner">
+              <View style={[styles.nativeBadge, { backgroundColor: nativeBlocker.available ? colors.success : colors.brandPrimary }]}>
+                <Feather name={nativeBlocker.available ? 'shield' : 'smartphone'} size={16} color={colors.onSurface} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.nativeTitle}>
+                  {nativeBlocker.available ? 'System-level blocking active' : 'System-level blocking'}
+                </Text>
+                <Text style={styles.nativeText}>
+                  {nativeBlocker.available
+                    ? 'When a focus session starts, blocked apps are auto-closed via the AccessibilityService.'
+                    : 'Hard-blocking apps at the OS level needs a custom Android build (won\'t run in Expo Go). Publish your app, then enable Accessibility permission once.'}
+                </Text>
+                {nativeBlocker.available ? (
+                  <Pressable testID="open-accessibility" onPress={openAccessibility} style={styles.nativeCta}>
+                    <Text style={styles.nativeCtaText}>Open Accessibility settings</Text>
+                    <Feather name="arrow-right" size={14} color={colors.onSurface} />
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+
+            <Text style={styles.sectionLabel}>Distracting apps</Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -187,10 +246,37 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: font.base, color: colors.textMuted, marginTop: spacing.xs },
   deepCard: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.lg,
-    padding: spacing.lg, borderRadius: radius.lg, marginBottom: spacing.lg,
+    padding: spacing.lg, borderRadius: radius.lg, marginBottom: spacing.md,
   },
   deepTitle: { fontSize: font.lg, color: colors.onSurface, fontWeight: '500' },
   deepText: { fontSize: font.sm, color: colors.onSurfaceTertiary, marginTop: spacing.xs },
+  strictCard: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.lg,
+    padding: spacing.lg, borderRadius: radius.lg, marginBottom: spacing.md,
+    backgroundColor: colors.surfaceSecondary,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  strictIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  strictTitle: { fontSize: font.lg, color: colors.onSurface, fontWeight: '500' },
+  strictText: { fontSize: font.sm, color: colors.textMuted, marginTop: spacing.xs },
+  nativeBanner: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+    backgroundColor: colors.surfaceTertiary,
+    padding: spacing.lg, borderRadius: radius.lg, marginBottom: spacing.lg,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  nativeBadge: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  nativeTitle: { fontSize: font.base, color: colors.onSurface, fontWeight: '500' },
+  nativeText: { fontSize: font.sm, color: colors.onSurfaceTertiary, marginTop: spacing.xs, lineHeight: 18 },
+  nativeCta: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  nativeCtaText: { color: colors.onSurface, fontSize: font.sm, fontWeight: '500' },
+  sectionLabel: {
+    fontSize: font.sm, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1,
+    marginBottom: spacing.sm, marginLeft: spacing.sm,
+  },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.lg,

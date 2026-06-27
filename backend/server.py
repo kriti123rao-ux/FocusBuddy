@@ -144,6 +144,7 @@ class Settings(BaseModel):
     long_break_minutes: int = 15
     sessions_before_long_break: int = 4
     deep_focus_mode: bool = False
+    strict_mode: bool = False
 
 
 class SettingsUpdate(BaseModel):
@@ -152,6 +153,7 @@ class SettingsUpdate(BaseModel):
     long_break_minutes: Optional[int] = None
     sessions_before_long_break: Optional[int] = None
     deep_focus_mode: Optional[bool] = None
+    strict_mode: Optional[bool] = None
 
 
 # ============ AUTH HELPERS ============
@@ -191,6 +193,7 @@ async def seed_user_defaults(user_id: str):
         "long_break_minutes": 15,
         "sessions_before_long_break": 4,
         "deep_focus_mode": False,
+        "strict_mode": False,
     })
     # default blocked apps
     docs = [
