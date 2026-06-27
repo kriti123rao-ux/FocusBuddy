@@ -199,7 +199,7 @@ export default function PetScreen() {
           <View style={[styles.stageCircle, { backgroundColor: tint }]}>
             <Animated.View style={{ transform: [{ translateY: bounceY }, { scale: bounceScale }] }}>
               <Image
-                source={require('../../assets/images/icon.png')}
+                source={require('../../assets/images/pet.png')}
                 style={styles.mascot}
                 resizeMode="contain"
               />
