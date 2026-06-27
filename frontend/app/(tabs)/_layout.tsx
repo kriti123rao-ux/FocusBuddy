@@ -34,6 +34,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="buddy"
+        options={{
+          title: 'Buddy',
+          tabBarIcon: ({ color }) => <Feather name="heart" size={22} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="focus"
         options={{
           title: 'Focus',

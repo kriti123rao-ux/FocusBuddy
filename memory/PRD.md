@@ -20,6 +20,12 @@ simple email/password account that syncs everything to the cloud.
 - **Tasks**: add / toggle complete / delete to-do items, ordered by created_at.
 - **Stats**: total focus minutes, total sessions, current streak, last 7-day
   bar chart.
+- **Buddy (virtual pet)**: every completed focus session feeds the pet
+  `duration_minutes` XP and one treat. Spend treats with the Feed button for
+  +5 bonus XP. Pet levels up on a 50·n curve (Baby → Kid → Teen → Wise) and
+  unlocks new coat colours (Lavender L2, Peach L4) and accessories (Glasses
+  L3, Crown L7). Pet has a mood derived from recent focus + tokens and shows
+  a contextual speech bubble. Renameable.
 - **Settings**: change Pomodoro durations, view account, log out.
 
 ## Tech Stack
@@ -34,6 +40,7 @@ simple email/password account that syncs everything to the cloud.
 - `GET/POST /sessions`, `GET /sessions/stats`
 - `GET/POST/PATCH/DELETE /blocked-apps`
 - `GET/PUT /settings`
+- `GET /pet`, `POST /pet/feed`, `PATCH /pet`
 
 ## Smart Enhancement Idea
 **Shareable focus journey**: weekly "your quiet wins" summary card the user can

@@ -156,6 +156,24 @@ class SettingsUpdate(BaseModel):
     strict_mode: Optional[bool] = None
 
 
+# ============ PET MODELS ============
+class Pet(BaseModel):
+    name: str = "Buddy"
+    xp: int = 0
+    tokens: int = 0
+    accessory: str = "headphones"
+    color: str = "mint"
+    last_fed_at: Optional[str] = None
+    last_focus_at: Optional[str] = None
+    created_at: str
+
+
+class PetUpdate(BaseModel):
+    name: Optional[str] = None
+    accessory: Optional[str] = None
+    color: Optional[str] = None
+
+
 # ============ AUTH HELPERS ============
 async def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> dict:
     if not token:
@@ -332,6 +350,18 @@ async def create_session(payload: SessionCreate, current_user: dict = Depends(ge
     }
     await db.sessions.insert_one(doc)
     doc.pop("_id", None)
+
+    # Reward the pet for completed focus sessions
+    if payload.session_type == "focus" and payload.completed:
+        await _ensure_pet(current_user["id"])
+        await db.pets.update_one(
+            {"user_id": current_user["id"]},
+            {
+                "$inc": {"xp": payload.duration_minutes, "tokens": 1},
+                "$set": {"last_focus_at": now_iso()},
+            },
+        )
+
     return doc
 
 
@@ -421,6 +451,74 @@ async def delete_blocked_app(app_id: str, current_user: dict = Depends(get_curre
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="App not found")
     return {"ok": True}
+
+
+# ============ PET ============
+async def _ensure_pet(user_id: str) -> dict:
+    existing = await db.pets.find_one({"user_id": user_id}, {"_id": 0})
+    if existing:
+        return existing
+    doc = {
+        "user_id": user_id,
+        "name": "Buddy",
+        "xp": 0,
+        "tokens": 0,
+        "accessory": "headphones",
+        "color": "mint",
+        "last_fed_at": None,
+        "last_focus_at": None,
+        "created_at": now_iso(),
+    }
+    await db.pets.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.get("/pet", response_model=Pet)
+async def get_pet(current_user: dict = Depends(get_current_user)):
+    pet = await _ensure_pet(current_user["id"])
+    pet.pop("user_id", None)
+    return Pet(**pet)
+
+
+@api_router.post("/pet/feed", response_model=Pet)
+async def feed_pet(current_user: dict = Depends(get_current_user)):
+    pet = await _ensure_pet(current_user["id"])
+    if (pet.get("tokens") or 0) <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="No treats yet. Finish a focus session to earn one.",
+        )
+    res = await db.pets.find_one_and_update(
+        {"user_id": current_user["id"]},
+        {"$inc": {"tokens": -1, "xp": 5}, "$set": {"last_fed_at": now_iso()}},
+        return_document=True,
+    )
+    res.pop("_id", None)
+    res.pop("user_id", None)
+    return Pet(**res)
+
+
+@api_router.patch("/pet", response_model=Pet)
+async def update_pet(payload: PetUpdate, current_user: dict = Depends(get_current_user)):
+    update = {k: v for k, v in payload.dict().items() if v is not None}
+    if "name" in update:
+        update["name"] = (update["name"] or "").strip()[:24] or "Buddy"
+    if "color" in update and update["color"] not in {"mint", "lavender", "peach"}:
+        raise HTTPException(status_code=400, detail="Invalid color")
+    if "accessory" in update and update["accessory"] not in {"headphones", "glasses", "crown", "none"}:
+        raise HTTPException(status_code=400, detail="Invalid accessory")
+    if not update:
+        return await get_pet(current_user)
+    await _ensure_pet(current_user["id"])
+    res = await db.pets.find_one_and_update(
+        {"user_id": current_user["id"]},
+        {"$set": update},
+        return_document=True,
+    )
+    res.pop("_id", None)
+    res.pop("user_id", None)
+    return Pet(**res)
 
 
 # ============ SETTINGS ============
